@@ -1,0 +1,13 @@
+{
+  "folders": [
+    { "name": "Game1 · 文档与配表", "path": "." },
+    { "name": "Game1 · Unity", "path": "../client" },
+    { "name": "Game1 · Java", "path": "../server" },
+    { "name": "框架 · zfoo", "path": "../../../frameworks/zfoo" },
+    { "name": "参考 · SDK", "path": "../../../frameworks/zfoo-sdk" }
+  ],
+  "settings": {
+    "files.exclude": { "**/.cache": true, "**/Library": true, "**/Temp": true, "**/target": true },
+    "search.exclude": { "**/Samples~/**": true, "**/legacy/**": true, "**/.cache/**": true }
+  }
+}
