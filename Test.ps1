@@ -1,10 +1,11 @@
 param([string]$EditorData = 'C:/Program Files/Unity/Hub/Editor/2021.3.15f1/Editor/Data', [switch]$SkipBuild)
 $ErrorActionPreference = 'Stop'
+. "$PSScriptRoot/Tools/Build/Paths.ps1"
 if (!$SkipBuild) { & "$PSScriptRoot/Build.ps1" }
 & "$PSScriptRoot/Tools/Build/CompileClient.ps1" -EditorData $EditorData
 $mono = "$EditorData/MonoBleedingEdge/bin/mono.exe"
-$jar = (Resolve-Path "$PSScriptRoot/../server/single-boot/target/single-boot-1.0.jar").Path
-$tables = (Resolve-Path "$PSScriptRoot/../client/Assets/Generated/Resources/Game1Tables").Path
+$jar = (Resolve-Path "$server/single-boot/target/single-boot-1.0.jar").Path
+$tables = (Resolve-Path "$client/Assets/Generated/Resources/Game1Tables").Path
 $testDir = New-Item -ItemType Directory -Path "$PSScriptRoot/.cache/tests/$([guid]::NewGuid().ToString('N'))" -Force
 foreach ($phase in @('write','restart')) {
     $probe = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0)

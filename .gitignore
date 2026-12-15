@@ -3,3 +3,5 @@
 /target/
 **/~$*
 *.log
+/Paths.local.json
+/Generated/

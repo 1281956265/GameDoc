@@ -1,58 +1,44 @@
 # Game1 开发入口
 
-本地验证版 · 2026-12-15 · 玩法待定
+本机的工作区在 `D:\workspace\myproject\games\game1`。下面的命令以这个目录为起点，在 PowerShell 中运行。五个仓库各自维护本地 game1 分支。
 
-先用 Unity 的 Bootstrap 场景验证连通性。已有游客资料、存档和开发用排行榜。游戏题材、画风、核心操作和经济系统都留给第一轮原型决定。
+## 日常操作
 
-## 第一次运行
-
-在 PowerShell 进入 `D:\workspace\myproject\games\game1\docs`。这里是 GameDoc 仓库。每个命令都从脚本自身所在位置找工程，不用配置全局 Maven 仓库。
-
-```powershell
-.\Test.ps1
-.\Run.ps1 -Background
-```
-
-1. 看到 `PASS write` 和 `PASS restart` 后，确认服务提示监听本机 16000。运行中再次执行启动命令会显示现有进程。
-2. Unity Hub 只选择 `D:\workspace\myproject\games\game1\client`。在 Unity 2021.3.15f1 打开 **Game1 → Open Bootstrap**，点击 Play。
-3. 按 **Connect as guest**。用同一个名字会读回同一份本机开发档案。输入任意短文本，按 **Save**。改动文本后按 **Reload** 还原。
-4. 输入测试分数，按 **Submit**，查看 **Refresh top 20**。只保留最高分。窗口较小时往下滚动。
-5. 点击 **Disconnect** 断开连接。退出 Play 后可用 `.\Run.ps1 -Stop` 停掉脚本启动的后台服。
-
-## 常用命令
-
-| 命令 | 作用 |
+| 要做什么 | 命令 |
 | --- | --- |
-| `.\Build.ps1` | 由 Luban 生成两端配置，编译本地 zfoo、公共模块和单服，导出 C# 协议 |
-| `.\Run.ps1` | 前台启动，Ctrl+C 退出。已有 JAR 时直接运行 |
-| `.\Run.ps1 -Background` | 用单独的 JAR 副本在后台运行，便于后续打包 |
-| `.\Run.ps1 -Stop` | 只停止脚本记录并核对过的本项目后台进程 |
-| `.\Test.ps1` | 重建后运行跨语言联调和重启恢复测试 |
-| `.\Test.ps1 -SkipBuild` | 使用已打包的服务端，重编 C# 并联调 |
+| 只生成配置，查看两端产物 | `.\docs\GenerateTables.ps1` |
+| 预览这次会覆盖哪些文件 | `.\docs\SyncTables.ps1 -WhatIf` |
+| 把已生成的配置同步到两端 | `.\docs\SyncTables.ps1` |
+| 从 Java 生成协议并自动同步到客户端 | `.\server\GenerateProtocols.ps1` |
+| 只编译 Java 服务端 | `.\server\Build.ps1` |
+| 前台运行，按 Ctrl+C 结束 | `.\server\Run.ps1` |
+| 在后台启动开发服 | `.\server\Run.ps1 -Background` |
+| 停止脚本启动的后台服 | `.\server\Run.ps1 -Stop` |
+| 全量生成、同步配置、构建服务端并同步协议 | `.\docs\Build.ps1` |
+| 全量构建并做跨端测试 | `.\docs\Test.ps1` |
+| 复用现有 JAR 测试客户端 | `.\docs\Test.ps1 -SkipBuild` |
 
-改完配置或 Java 后先退出 Play，再依次运行 Stop、Build、Background。后台服不会自动热更新。调试用档案位于 `.run/players.json`，运行日志在 `.run/server.out` 和 `.run/server.err`。测试用档案在 `.cache/tests` 下按次隔离，两个目录均不进 Git。
+**修改表格** 后先生成，再看差异，同步后重建服务端。**修改协议** 后只需运行服务端的 GenerateProtocols。后台服使用独立的 JAR 副本，重新打包后执行 Stop 和 Background 才会加载新版本。
 
-## 目录和分支
+## 首次准备
 
-| 仓库 | 相对本目录的位置 | 分工 |
+1. 核对 [路径和配置生成规则](Design/README.md)。当前三个项目是相邻目录，默认相对路径可直接用。每台机器的实际路径保存在各自项目根目录的 Paths.local.json。
+2. 通过 Unity Hub 打开本目录下的 client。在 2021.3.15f1 首次导入 UGUI 和 Newtonsoft.Json 后运行 Test.ps1。
+3. 通过 server 下的 Run.ps1 启动开发服。Unity 选择 **Game1 → Open Bootstrap**，进入 Play。游客登录可读取同名档案。大厅可以保存文本、读取存档、提交测试分数和刷新排行榜。
+4. 仅本机运行。默认端口为 16000。开发服档案和日志在 server/.run，测试使用 docs/.cache/tests 下的独立目录。不要用游客名当作正式账号。
+
+## 找代码
+
+| 仓库 | 本地目录 | 用途 |
 | --- | --- | --- |
-| GameDoc | `.` | 设计、工作区、原始表和工具 |
-| MGClient | `../client` | Unity 工程，Game 为游戏层，Framework 为通用层 |
-| tank-game-server | `../server` | com.game1 服务和网络消息 |
-| zfoo | `../../../frameworks/zfoo` | 基础框架，本次基线 4.1.4 |
-| zfoo SDK | `../../../frameworks/zfoo-sdk` | 网络示例，独立参考 |
+| MGClient | client | Unity 工程，核心入口为 Assets/Game/Core/GameBootstrap.cs |
+| tank-game-server | server | Java 单服、协议定义、启动与协议脚本 |
+| GameDoc | docs | 设计、文档、配表和跨端测试 |
+| zfoo | ../../frameworks/zfoo | Java 基础框架，4.1.4 加本地定制 |
+| zfoo-sdk-csharp-lua-unity-godot | ../../frameworks/zfoo-sdk | 独立 SDK 参考 |
 
-五个仓库均使用本地 `game1` 分支。可用 VS Code 打开 `Game1.code-workspace`，也可在 IDEA 导入当前目录的 `pom.xml`。保留上述相对位置。版本控制和提交在各仓库分别进行。
+IDEA 导入 `server/Workspace/pom.xml` 可同时查看服务端与本地 zfoo。VS Code 可打开 `docs/Game1.code-workspace`。JDK 21，Java 目标版本 17，Maven 3.9，Luban 需 .NET 8 或更新版本。本机脚本也会尝试使用 IDEA、Rider 自带工具。
 
-## 环境和边界
+[客户端开发指南](Engineering/客户端整体架构.md) · [跨端约定](Engineering/Architecture.md) · [首个玩法的决策清单](Plans/Prototype.md) · [验收记录](QA/Acceptance.md)
 
-- 实测 JDK 21，Java 目标版本 17，Maven 3.9，.NET 10 运行 Luban 的 .NET 8 程序。优先查找 PATH 上的 Maven 和 dotnet，找不到时使用本机 IDEA、Rider 自带工具。首次构建需要下载依赖。
-- 编辑器位置不同可传 `.\Test.ps1 -EditorData '路径/Editor/Data'`。Unity Hub 已提示 2021.3.15f1 有已知安全问题，出包前升级并重新验收。
-- 只做本机联调。游客名不带身份认证，分数由测试面板输入，存档是单进程文件快照。不要用于公网或真实账号。
-- 当前不依赖 MongoDB、ZooKeeper、广告插件或迷宫资源。
-
-## 继续开发
-
-[首个原型的决策清单](Plans/Prototype.md) · [架构与开发规范](Engineering/Architecture.md) · [配置与协议](Design/README.md) · [验收记录](QA/Acceptance.md)
-
-原空白策划稿、通用绘图模板和旧笔记放在 Archive。新需求从 Plans 开始，避免把示例内容当成游戏需求。
+玩法待定。客户端的 Samples~/Maze 和服务端的 legacy 供本地参考。Hub 提示当前 Unity 版本存在已知安全问题，正式发布前更新编辑器并重新验收。

@@ -2,7 +2,7 @@
 
 ## 从 Unity 进入 Java
 
-`Bootstrap.unity` 启动后由 `FrameworkPanel` 生成调试面板。它负责界面和联调输入。可复用的 `GameSession` 只处理 TCP、编解码、顺序请求与超时。面板每隔 30 秒在空闲时发送心跳。
+场景中的 `GameBootstrap` 创建 ClientRuntime 和 GameView。PlayerController 统一处理登录、读写档案和排行。NetworkManager 负责连接、失联通知及空闲心跳，GameSession 适配 zfoo TCP。详见[客户端整体架构](客户端整体架构.md)。
 
 `Game1Application` 用 Spring 上下文显式注册网络组件和 Game1Controller。它绑定回环地址，读取 game1-protocol.xml。没有扫描原坦克服的 Controller。框架分支关闭的默认 Router 由应用显式提供。新入口直接加载 Luban，旧示例所需的 Router、StorageManager 和 StorageContext 只在原包内装配。
 
